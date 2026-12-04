@@ -1,4 +1,4 @@
-# Copyright (C) 2018-2025 Arnaud Belcour - Inria Dyliss
+# Copyright (C) 2018-2026 Arnaud Belcour - Inria Dyliss
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU Lesser General Public License as published by
 # the Free Software Foundation, either version 3 of the License, or
@@ -133,12 +133,19 @@ def check_input_and_existing_pgdb(run_ids, input_folder, output_folder, number_c
             if os.path.isdir(output_folder):
                 # To handle PGDB created with size_reduction option, remove .zip extension.
                 already_present_subfolders = [output_pgdb_folder.replace('.zip', '') for output_pgdb_folder in os.listdir(output_folder)]
+                # Get all compressed archives.
+                already_present_subfolders_compressed = [output_pgdb_folder.replace('.zip', '') for output_pgdb_folder in os.listdir(output_folder) if os.path.splitext(output_pgdb_folder)[1] == '.zip']
                 already_present_outputs = []
                 for pgdb in already_present_subfolders:
-                    # If PGDB subfolder is not empty and in the IDs list then do not run it
-                    if len(os.listdir(os.path.join(output_folder, pgdb))) and pgdb in clean_run_ids:
-                        logger.warning("! PGDB {0} already in output folder {1}, no inference will be launched on this species.".format(pgdb, output_folder))
+                    # First check if PGDBs are not compressed.
+                    if pgdb in already_present_subfolders_compressed:
+                        logger.warning("! PGDB {0} already in output folder {1} as a compressed archive, no inference will be launched on this species.".format(pgdb, output_folder))
                         already_present_outputs.append(pgdb)
+                    else:
+                        # If PGDB subfolder is not empty and in the IDs list then do not run it.
+                        if len(os.listdir(os.path.join(output_folder, pgdb))) and pgdb in clean_run_ids:
+                            logger.warning("! PGDB {0} already in output folder {1}, no inference will be launched on this species.".format(pgdb, output_folder))
+                            already_present_outputs.append(pgdb)
                 
                 new_run_ids = clean_run_ids - set(already_present_outputs)
                 new_run_ids = list(new_run_ids)
@@ -392,7 +399,7 @@ def create_flats_and_lisp(run_folder, taxon_file):
     genetic_dat = os.path.join(run_folder, 'genetic-elements.dat')
     lisp_pathname = os.path.join(run_folder, 'flat_files_creation.lisp')
 
-    fasta_extensions = ['.fasta', '.fsa']
+    fasta_extensions = ['.fasta', '.fna', '.fsa']
 
     taxon_id = ""
     taxon_error = False

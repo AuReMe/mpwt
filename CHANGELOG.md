@@ -1,15 +1,16 @@
 # Changelog
 
+# mpwt 0.8.10 (2026-12-04)
+
+## Fix:
+
+- issue when a compressed archive is already in output folder (issue #93).
+
 # mpwt 0.8.9 (2026-10-19)
 
 ## Fix:
 
 - issue when parsing `gff` file without `Dbxref` but when there is a taxon_id file.
-
-# mpwt 0.8.9 (2025-12-18)
-
-## Fix:
-
 - issue in test data with Pathway Tools 29.5.
 
 # mpwt 0.8.8 (2025-11-25)
