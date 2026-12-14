@@ -72,6 +72,7 @@ def extract_pathologic(patho_log):
         log_resume_list.append([organism_name, 'ERROR', '', '', '', ''])
         logger.info('No pathologic log for {0}, an error occured before PathoLogic run.'.format(organism_name))
         return
+
     with open(patho_log, 'rb') as log_file:
         for index, line in enumerate(iter(log_file.readline, b'')):
             encoding = chardet.detect(line)['encoding']
@@ -132,8 +133,9 @@ def extract_pathologic(patho_log):
                                             pathway_number, reaction_number, compound_number,
                                             non_fatal_error_count, warning_count])
 
-    if passed_inferences is None and fatal_error_index is None:
+    if passed_inferences is False and fatal_error_index is None:
         log_str += 'No build in PathoLogic inference.'
+        logger.info('Incomplete pathologic log for {0}, maybe an error occured during PathoLogic run.'.format(organism_name))
         log_resume_list.append([organism_name, 'ERROR', '', '', '', ''])
 
     log_str += '------------\n\n'

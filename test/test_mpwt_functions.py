@@ -8,6 +8,7 @@ Test mpwt functions which don't need a Pathway-Tools environment.
 
 import mpwt
 import os
+import shutil
 
 
 def test_create_dats_and_lisp():
@@ -48,3 +49,11 @@ def test_check_input_and_existing_pgdb():
     run_patho_ids, run_flat_ids = mpwt.pathologic_input.check_input_and_existing_pgdb(['wrong.gbk.id.gbk'], 'test_wrong_id', None, 1)
     assert not run_patho_ids
     assert not run_flat_ids
+
+
+def test_results_checkcheck_mpwt_pathologic_runs():
+    input_path = os.path.join('test_wrong_pathologic', 'fatty_acid_beta_oxydation_I')
+    patho_log_folder = 'output_log'
+    os.mkdir(patho_log_folder)
+    mpwt.results_check.check_mpwt_pathologic_runs([input_path], patho_log_folder)
+    shutil.rmtree(patho_log_folder)

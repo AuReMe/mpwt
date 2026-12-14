@@ -1,10 +1,11 @@
 # Changelog
 
-# mpwt 0.8.10 (2026-12-04)
+# mpwt 0.8.10 (2026-12-14)
 
 ## Fix:
 
 - issue when a compressed archive is already in output folder (issue #93).
+- issue not returning an error when checking `pathologic.log` (issue #92).
 
 # mpwt 0.8.9 (2026-10-19)
 
