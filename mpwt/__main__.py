@@ -69,11 +69,14 @@ from mpwt import __version__ as VERSION
 from mpwt import utils, to_pathologic
 from mpwt.mpwt_workflow import multiprocess_pwt
 
-logging.basicConfig(format='%(message)s', level=logging.CRITICAL)
-logger = logging.getLogger(__name__)
-logging.getLogger('mpwt').setLevel(logging.CRITICAL)
+logger = logging.getLogger("mpwt")
+handler = logging.StreamHandler()
+formatter = logging.Formatter('%(message)s')
+handler.setFormatter(formatter)
+logger.addHandler(handler)
+logger.setLevel(logging.INFO)
 
-LICENSE = """Copyright (C) 2018-2024 Arnaud Belcour - Inria Dyliss\n
+LICENSE = """Copyright (C) 2018-2026 Arnaud Belcour - Inria Dyliss\n
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU Lesser General Public License as published by
 the Free Software Foundation, either version 3 of the License, or
@@ -324,7 +327,6 @@ def run_mpwt():
         sys.exit()
 
     if verbose:
-        logging.getLogger('mpwt').setLevel(logging.DEBUG)
         logger.setLevel(logging.DEBUG)
 
     if pgdb_list:

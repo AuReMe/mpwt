@@ -164,11 +164,10 @@ def check_mpwt_pathologic_runs(species_input_folder_paths, patho_log_folder):
         patho_log = os.path.join(species_input_folder_path, 'pathologic.log')
         if os.path.exists(patho_log):
             species_pathologic_informations = extract_pathologic(patho_log)
-
             mpwt_pathologic_informations.append(species_pathologic_informations)
             if species_pathologic_informations[3] is not None:
                 failed_inferences.append(species_pathologic_informations[0])
-            elif species_pathologic_informations[4] is not None:
+            elif species_pathologic_informations[4] is not False:
                 passed_inferences.append(species_pathologic_informations[0])
             elif species_pathologic_informations[3] is None and species_pathologic_informations[4] is not None:
                 failed_inferences.append(species_pathologic_informations[0])

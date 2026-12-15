@@ -28,7 +28,7 @@ import stat
 import sys
 import time
 
-from mpwt import utils
+from mpwt.utils import check_ptools_local_pwt, get_ptools_version, modify_pathway_score, find_ptools_path, extract_pathway_score
 from mpwt.pwt_wrapper import run_pwt, run_pwt_flat, run_move_pgdb
 from mpwt.results_check import check_dat, check_mpwt_pathologic_runs
 from mpwt.pathologic_input import check_input_and_existing_pgdb, pwt_input_files, create_only_flat_lisp
@@ -75,7 +75,7 @@ def multiprocess_pwt(input_folder=None, output_folder=None, patho_inference=None
         logger.setLevel(logging.DEBUG)
 
     # Check if ptools-local is accessible.
-    error = utils.check_ptools_local_pwt()
+    error = check_ptools_local_pwt()
     if error:
         sys.exit(1)
 
@@ -108,7 +108,7 @@ def multiprocess_pwt(input_folder=None, output_folder=None, patho_inference=None
         sys.exit('To use -p/pathway_score, you need to use the --patho/patho_inference argument.')
 
     # Check if patho_complex_inference is used with patho_inference and at least Pathway Tools 26.0.
-    ptools_version = utils.get_ptools_version()
+    ptools_version = get_ptools_version()
     if ptools_version >= (26, 0):
         if patho_complex_inference:
             patho_complex_inference = None
@@ -183,7 +183,7 @@ def close_mpwt(mpwt_pool, pathway_score=None, old_pathway_score=None):
 
     # Remodify the pathway score to its original value.
     if pathway_score:
-        utils.modify_pathway_score(old_pathway_score, comment_line=True)
+        modify_pathway_score(old_pathway_score, comment_line=True)
 
 
 def give_permission(folder, permission):
@@ -238,7 +238,7 @@ def run_mpwt(run_folder=None, input_folder=None, run_input_files_creation=None,
         flat_error_status (bool): if True an error occurs during flat fiels creation
         move_error_status (bool): if True an error occurs when moving output files
     """
-    ptools_local_path = utils.find_ptools_path()
+    ptools_local_path = find_ptools_path()
     pgdbs_folder_path = os.path.join(*[ptools_local_path, 'pgdbs', 'user'])
     species_pgdb_folder = os.path.join(pgdbs_folder_path, run_folder.lower() + 'cyc')
 
@@ -324,7 +324,7 @@ def independent_mpwt(input_folder, output_folder=None, patho_inference=None,
         standalone (bool): boolean to instruct Pathway-Tools to operate in standalone mode, meaning no network is available.
     """
     logger.info('---------- Launching mpwt ----------')
-    ptools_local_path = utils.find_ptools_path()
+    ptools_local_path = find_ptools_path()
     pgdbs_folder_path = os.path.join(*[ptools_local_path, 'pgdbs', 'user'])
 
     start_time = time.time()
@@ -346,8 +346,8 @@ def independent_mpwt(input_folder, output_folder=None, patho_inference=None,
 
     # Modify pathway prediction score.
     if pathway_score:
-        old_pathway_score = utils.extract_pathway_score()
-        utils.modify_pathway_score(pathway_score)
+        old_pathway_score = extract_pathway_score()
+        modify_pathway_score(pathway_score)
 
     mpwt_pool = Pool(processes=number_cpu_to_use)
 

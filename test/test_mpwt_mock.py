@@ -6,7 +6,7 @@ Description:
 Test mpwt on genbank files containing E. coli genes implied in the TCA cycle and in the Fatty Acid Beta oxydation.
 Used mock to avoid Pathway Tools.
 """
-import mpwt
+from mpwt.mpwt_workflow import multiprocess_pwt
 import os
 import shutil
 
@@ -76,6 +76,11 @@ def fabo_reactions():
 def test_mpwt_mocked(mocker):
     # Mock call to mpwt by creating expected files.
     mpwt_version = (28, 5)
+    mocker.patch("mpwt.mpwt_workflow.check_ptools_local_pwt", return_value=None)
+    mocker.patch("mpwt.mpwt_workflow.find_ptools_path", return_value="/fake/path")
+    mocker.patch("mpwt.utils.find_ptools_path", return_value="/fake/path")
+    mocker.patch("mpwt.utils.list_pgdb", return_value=[])
+    mocker.patch("mpwt.mpwt_workflow.get_ptools_version", return_value=mpwt_version)
     mocker.patch("mpwt.utils.get_ptools_version", return_value=mpwt_version)
     mocker.patch("mpwt.mpwt_workflow.run_pwt", wraps=fake_run_pwt)
     mocker.patch("mpwt.mpwt_workflow.run_pwt_flat", wraps=fake_run_pwt_flat)
@@ -83,7 +88,7 @@ def test_mpwt_mocked(mocker):
 
     mpwt_input = 'test'
     output_folder = 'test_output'
-    mpwt.mpwt_workflow.multiprocess_pwt(input_folder=mpwt_input, output_folder=output_folder, patho_inference=True, flat_creation=True, dat_extraction=True)
+    multiprocess_pwt(input_folder=mpwt_input, output_folder=output_folder, patho_inference=True, flat_creation=True, dat_extraction=True, number_cpu=1)
 
     pathway_fabo_pathname = os.path.join(*['test_output', 'fatty_acid_beta_oxydation_I_gff', 'pathways.dat'])
     expected_tca_reactions = reaction_extraction(pathway_fabo_pathname)
@@ -103,6 +108,11 @@ def test_mpwt_mocked(mocker):
 def test_mpwt_mocked_already_exisiting_output_folder(mocker):
     # Mock call to mpwt by creating expected files.
     mpwt_version = (28, 5)
+    mocker.patch("mpwt.mpwt_workflow.check_ptools_local_pwt", return_value=None)
+    mocker.patch("mpwt.mpwt_workflow.find_ptools_path", return_value="/fake/path")
+    mocker.patch("mpwt.utils.find_ptools_path", return_value="/fake/path")
+    mocker.patch("mpwt.utils.list_pgdb", return_value=[])
+    mocker.patch("mpwt.mpwt_workflow.get_ptools_version", return_value=mpwt_version)
     mocker.patch("mpwt.utils.get_ptools_version", return_value=mpwt_version)
     mocker.patch("mpwt.mpwt_workflow.run_pwt", wraps=fake_run_pwt)
     mocker.patch("mpwt.mpwt_workflow.run_pwt_flat", wraps=fake_run_pwt_flat)
@@ -117,7 +127,7 @@ def test_mpwt_mocked_already_exisiting_output_folder(mocker):
     os.mkdir(os.path.join('test_output', 'fatty_acid_beta_oxydation_I'))
     os.mkdir(os.path.join('test_output', 'fatty_acid_beta_oxydation_I_pf'))
 
-    mpwt.mpwt_workflow.multiprocess_pwt(input_folder=mpwt_input, output_folder=output_folder, patho_inference=True, flat_creation=True, dat_extraction=True)
+    multiprocess_pwt(input_folder=mpwt_input, output_folder=output_folder, patho_inference=True, flat_creation=True, dat_extraction=True, number_cpu=1)
 
     pathway_fabo_pathname = os.path.join(*['test_output', 'fatty_acid_beta_oxydation_I_gff', 'pathways.dat'])
     expected_tca_reactions = reaction_extraction(pathway_fabo_pathname)

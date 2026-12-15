@@ -1,6 +1,10 @@
 # Changelog
 
-# mpwt 0.8.10 (2026-12-14)
+# mpwt 0.8.10 (2026-12-15)
+
+## Modify:
+
+- logger to avoid issue with other packages due to `logging.basicConfig`.
 
 ## Fix:
 
