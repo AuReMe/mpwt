@@ -8,6 +8,7 @@ Used mock to avoid Pathway Tools.
 """
 from mpwt.mpwt_workflow import multiprocess_pwt
 import os
+import itertools
 import shutil
 
 def fake_run_pwt(species_input_folder_path, patho_hole_filler, patho_operon_predictor, patho_transporter_inference,
@@ -82,6 +83,7 @@ def test_mpwt_mocked(mocker):
     mocker.patch("mpwt.utils.list_pgdb", return_value=[])
     mocker.patch("mpwt.mpwt_workflow.get_ptools_version", return_value=mpwt_version)
     mocker.patch("mpwt.utils.get_ptools_version", return_value=mpwt_version)
+    mocker.patch("multiprocessing.pool.Pool.starmap", side_effect=lambda func, iterable, chunksize=None: list(itertools.starmap(func, iterable)))
     mocker.patch("mpwt.mpwt_workflow.run_pwt", wraps=fake_run_pwt)
     mocker.patch("mpwt.mpwt_workflow.run_pwt_flat", wraps=fake_run_pwt_flat)
     mocker.patch("mpwt.mpwt_workflow.run_move_pgdb", wraps=fake_run_move_pgdb)
@@ -114,6 +116,7 @@ def test_mpwt_mocked_already_exisiting_output_folder(mocker):
     mocker.patch("mpwt.utils.list_pgdb", return_value=[])
     mocker.patch("mpwt.mpwt_workflow.get_ptools_version", return_value=mpwt_version)
     mocker.patch("mpwt.utils.get_ptools_version", return_value=mpwt_version)
+    mocker.patch("multiprocessing.pool.Pool.starmap", side_effect=lambda func, iterable, chunksize=None: list(itertools.starmap(func, iterable)))
     mocker.patch("mpwt.mpwt_workflow.run_pwt", wraps=fake_run_pwt)
     mocker.patch("mpwt.mpwt_workflow.run_pwt_flat", wraps=fake_run_pwt_flat)
     mocker.patch("mpwt.mpwt_workflow.run_move_pgdb", wraps=fake_run_move_pgdb)
